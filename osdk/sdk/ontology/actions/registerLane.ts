@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerLane {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chokepointCount: {
-      displayName: 'ChokepointCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    concentrationScore: {
+      displayName: 'ConcentrationScore';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -32,7 +38,7 @@ export namespace registerLane {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -47,17 +53,11 @@ export namespace registerLane {
       nullable: false;
       type: 'string';
     };
-    isResilienceMonitored: {
-      displayName: 'IsResilienceMonitored';
+    isCongested: {
+      displayName: 'IsCongested';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    laneId: {
-      displayName: 'LaneId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     laneName: {
       displayName: 'LaneName';
@@ -70,6 +70,18 @@ export namespace registerLane {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace registerLane {
   };
 
   /**
-   * Register or update a sea lane definition including its chokepoint associations.
+   * Register or update a sea lane route definition with initial concentration parameters.
    */
   export interface Params {
-    readonly chokepointCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly concentrationScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResilienceMonitored: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly laneId: ActionParam.PrimitiveType<'string'>;
+    readonly isCongested: ActionParam.PrimitiveType<'boolean'>;
 
     readonly laneName: ActionParam.PrimitiveType<'string'>;
 
     readonly lastUpdatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerLane {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register or update a sea lane definition including its chokepoint associations.
+     * Register or update a sea lane route definition with initial concentration parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerLane.Params,
@@ -132,29 +148,31 @@ export namespace registerLane {
 }
 
 /**
- * Register or update a sea lane definition including its chokepoint associations.
+ * Register or update a sea lane route definition with initial concentration parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} chokepointCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} concentrationScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isResilienceMonitored
- * @param {ActionParam.PrimitiveType<"string">} laneId
+ * @param {ActionParam.PrimitiveType<"boolean">} isCongested
  * @param {ActionParam.PrimitiveType<"string">} laneName
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerLane extends ActionDefinition<registerLane.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerLane';
-    description: 'Register or update a sea lane definition including its chokepoint associations.';
+    description: 'Register or update a sea lane route definition with initial concentration parameters.';
     displayName: 'Register Lane';
     modifiedEntities: {
       SeaLane: {

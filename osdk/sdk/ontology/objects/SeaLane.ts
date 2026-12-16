@@ -18,31 +18,39 @@ import type {
 
 export namespace SeaLane {
   export type PropertyKeys =
-    | 'chokepointCount'
+    | 'canonicalTargetId'
+    | 'concentrationScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isResilienceMonitored'
-    | 'laneId'
+    | 'isCongested'
     | 'laneName'
     | 'lastUpdatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly chokepoints: Chokepoint.ObjectSet;
-    readonly crafts: $SingleLinkAccessor<Craft>;
+    readonly craft: $SingleLinkAccessor<Craft>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChokepointCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chokepointCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConcentrationScore'
+     */
+    readonly concentrationScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -60,7 +68,7 @@ export namespace SeaLane {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,15 +84,9 @@ export namespace SeaLane {
     /**
      *   property status: active
      *
-     *   display name: 'IsResilienceMonitored'
+     *   display name: 'IsCongested'
      */
-    readonly isResilienceMonitored: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LaneId'
-     */
-    readonly laneId: $PropType['string'];
+    readonly isCongested: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +99,18 @@ export namespace SeaLane {
      *   display name: 'LastUpdatedTimestamp'
      */
     readonly lastUpdatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface SeaLane extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SeaLane';
-  primaryKeyApiName: 'laneId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SeaLane.ObjectSet;
     props: SeaLane.Props;
     linksType: SeaLane.Links;
     strictProps: SeaLane.StrictProps;
-    requiredProps: 'laneId';
+    requiredProps: 'entityId';
     apiName: 'SeaLane';
-    description: 'A named maritime route or corridor through which vessels transit, used to surface concentration and congestion patterns.';
+    description: 'A designated maritime route or corridor used by ships, tracked for traffic concentration and congestion analysis.';
     displayName: 'Sea Lane';
     icon: {
       type: 'blueprint';
@@ -148,25 +162,31 @@ export interface SeaLane extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       chokepoints: $ObjectMetadata.Link<Chokepoint, true>;
-      crafts: $ObjectMetadata.Link<Craft, false>;
+      craft: $ObjectMetadata.Link<Craft, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'laneId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChokepointCount'
+       *   display name: 'CanonicalTargetId'
        */
-      chokepointCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConcentrationScore'
+       */
+      concentrationScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,7 +204,7 @@ export interface SeaLane extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +220,9 @@ export interface SeaLane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResilienceMonitored'
+       *   display name: 'IsCongested'
        */
-      isResilienceMonitored: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LaneId'
-       */
-      laneId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isCongested: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +238,18 @@ export interface SeaLane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -236,7 +262,7 @@ export interface SeaLane extends $ObjectTypeDefinition {
     };
     rid: 'ri.SeaLane';
     status: 'ACTIVE';
-    titleProperty: 'laneId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const SeaLane = {
   type: 'object',
   apiName: 'SeaLane',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'laneId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SeaLane',

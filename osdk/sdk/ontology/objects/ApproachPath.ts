@@ -17,16 +17,18 @@ import type {
 
 export namespace ApproachPath {
   export type PropertyKeys =
-    | 'corridorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSafetyMonitored'
+    | 'isApproachingCapacity'
     | 'lastUpdatedTimestamp'
-    | 'pathId'
+    | 'ontologyVerificationState'
     | 'pathName'
-    | 'runwayDesignator'
+    | 'repositoryAnchorId'
+    | 'sequencingDelayMinutes'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +40,9 @@ export namespace ApproachPath {
     /**
      *   property status: active
      *
-     *   display name: 'CorridorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly corridorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +58,12 @@ export namespace ApproachPath {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,9 +76,9 @@ export namespace ApproachPath {
     /**
      *   property status: active
      *
-     *   display name: 'IsSafetyMonitored'
+     *   display name: 'IsApproachingCapacity'
      */
-    readonly isSafetyMonitored: $PropType['boolean'] | undefined;
+    readonly isApproachingCapacity: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +88,9 @@ export namespace ApproachPath {
     /**
      *   property status: active
      *
-     *   display name: 'PathId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pathId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +100,15 @@ export namespace ApproachPath {
     /**
      *   property status: active
      *
-     *   display name: 'RunwayDesignator'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runwayDesignator: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequencingDelayMinutes'
+     */
+    readonly sequencingDelayMinutes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface ApproachPath extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ApproachPath';
-  primaryKeyApiName: 'pathId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ApproachPath.ObjectSet;
     props: ApproachPath.Props;
     linksType: ApproachPath.Links;
     strictProps: ApproachPath.StrictProps;
-    requiredProps: 'pathId';
+    requiredProps: 'entityId';
     apiName: 'ApproachPath';
-    description: 'A designated approach or descent path for aircraft arriving at or departing from an airport or airfield.';
+    description: 'A designated approach or descent path for aircraft, used to analyze arrival concentration and sequencing.';
     displayName: 'Approach Path';
     icon: {
       type: 'blueprint';
@@ -146,24 +160,24 @@ export interface ApproachPath extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       airCorridor: $ObjectMetadata.Link<AirCorridor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pathId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CorridorId'
+       *   display name: 'CanonicalTargetId'
        */
-      corridorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +193,12 @@ export interface ApproachPath extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,9 +211,9 @@ export interface ApproachPath extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSafetyMonitored'
+       *   display name: 'IsApproachingCapacity'
        */
-      isSafetyMonitored: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApproachingCapacity: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +223,9 @@ export interface ApproachPath extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PathId'
+       *   display name: 'OntologyVerificationState'
        */
-      pathId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +235,15 @@ export interface ApproachPath extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunwayDesignator'
+       *   display name: 'RepositoryAnchorId'
        */
-      runwayDesignator: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequencingDelayMinutes'
+       */
+      sequencingDelayMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface ApproachPath extends $ObjectTypeDefinition {
     };
     rid: 'ri.ApproachPath';
     status: 'ACTIVE';
-    titleProperty: 'pathId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const ApproachPath = {
   type: 'object',
   apiName: 'ApproachPath',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pathId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ApproachPath',

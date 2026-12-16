@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace analyzeConcentration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chokepointId: {
-      displayName: 'ChokepointId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     chokepointName: {
@@ -22,12 +22,6 @@ export namespace analyzeConcentration {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    congestionLevel: {
-      displayName: 'CongestionLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +35,12 @@ export namespace analyzeConcentration {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,23 +53,35 @@ export namespace analyzeConcentration {
       nullable: false;
       type: 'string';
     };
-    isMonitored: {
-      displayName: 'IsMonitored';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    laneId: {
-      displayName: 'LaneId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     lastAssessedTimestamp: {
       displayName: 'LastAssessedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    riskLevel: {
+      displayName: 'RiskLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    transitCount: {
+      displayName: 'TransitCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace analyzeConcentration {
   };
 
   /**
-   * Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.
+   * Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.
    */
   export interface Params {
-    readonly chokepointId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly chokepointName: ActionParam.PrimitiveType<'string'>;
-
-    readonly congestionLevel: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMonitored: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly laneId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly lastAssessedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly riskLevel: ActionParam.PrimitiveType<'string'>;
+
+    readonly transitCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace analyzeConcentration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.
+     * Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: analyzeConcentration.Params,
@@ -132,29 +148,31 @@ export namespace analyzeConcentration {
 }
 
 /**
- * Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.
+ * Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} chokepointId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} chokepointName
- * @param {ActionParam.PrimitiveType<"integer">} congestionLevel
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isMonitored
- * @param {ActionParam.PrimitiveType<"string">} [laneId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastAssessedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} riskLevel
+ * @param {ActionParam.PrimitiveType<"integer">} transitCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface analyzeConcentration extends ActionDefinition<analyzeConcentration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'analyzeConcentration';
-    description: 'Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.';
+    description: 'Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.';
     displayName: 'Analyze Concentration';
     modifiedEntities: {
       Chokepoint: {

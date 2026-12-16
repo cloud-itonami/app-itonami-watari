@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-watari under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objCraft = defineObject({
   apiName: "Craft",
   displayName: "Craft",
   pluralDisplayName: "Crafts",
-  description: "A public, transponder-broadcasting moving craft — a ship (AIS) or aircraft (ADS-B). A craft is a craft, not a person (G4).",
+  description: "A moving craft (ship or aircraft) that broadcasts a transponder signal. A craft is a craft, not a person (G4).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,12 +136,15 @@ export const objCraft = defineObject({
     entityId: str(),
     imoOrTailNumber: str(),
     craftType: str(),
-    isPubliclyBroadcasting: bool(),
-    firstSeenTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isTransponderActive: bool(),
+    lastSeenTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,22 +154,24 @@ export const objPositionFix = defineObject({
   apiName: "PositionFix",
   displayName: "Position Fix",
   pluralDisplayName: "Position Fixs",
-  description: "A single as-of position record for a craft, ingested from AIS or ADS-B into the kotoba Datom log as an append-only trajectory point.",
-  primaryKeyPropertyApiName: "fixId",
-  titlePropertyApiName: "fixId",
+  description: "A single as-of position record ingested from a transponder broadcast (AIS or ADS-B), forming part of an append-only trajectory.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    fixId: str(),
+    entityId: str(),
     latitude: dbl(),
     longitude: dbl(),
     speedOverGroundKnots: dbl(),
-    headingDegrees: int(),
+    headingDegrees: dbl(),
     fixTimestamp: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +181,23 @@ export const objSeaLane = defineObject({
   apiName: "SeaLane",
   displayName: "Sea Lane",
   pluralDisplayName: "Sea Lanes",
-  description: "A named maritime route or corridor through which vessels transit, used to surface concentration and congestion patterns.",
-  primaryKeyPropertyApiName: "laneId",
-  titlePropertyApiName: "laneId",
+  description: "A designated maritime route or corridor used by ships, tracked for traffic concentration and congestion analysis.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    laneId: str(),
-    laneName: str(),
-    chokepointCount: int(),
-    isResilienceMonitored: bool(),
-    lastUpdatedTimestamp: ts(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    laneName: str(),
+    concentrationScore: dbl(),
+    isCongested: bool(),
+    lastUpdatedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +207,23 @@ export const objAirCorridor = defineObject({
   apiName: "AirCorridor",
   displayName: "Air Corridor",
   pluralDisplayName: "Air Corridors",
-  description: "A designated air route or corridor through which aircraft transit, used to surface concentration and approach patterns.",
-  primaryKeyPropertyApiName: "corridorId",
-  titlePropertyApiName: "corridorId",
+  description: "A designated air route or corridor used by aircraft, tracked for traffic concentration and congestion analysis.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    corridorId: str(),
-    corridorName: str(),
-    approachPathCount: int(),
-    isCollisionAvoidanceActive: bool(),
-    lastUpdatedTimestamp: ts(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    corridorName: str(),
+    concentrationScore: dbl(),
+    isCongested: bool(),
+    lastUpdatedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +233,23 @@ export const objChokepoint = defineObject({
   apiName: "Chokepoint",
   displayName: "Chokepoint",
   pluralDisplayName: "Chokepoints",
-  description: "A narrow passage or constrained zone where craft traffic concentrates, monitored for congestion and resilience.",
-  primaryKeyPropertyApiName: "chokepointId",
-  titlePropertyApiName: "chokepointId",
+  description: "A narrow passage or critical junction in sea or air routes where traffic concentration creates elevated risk.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    chokepointId: str(),
+    entityId: str(),
     chokepointName: str(),
-    congestionLevel: int(),
-    isMonitored: bool(),
+    riskLevel: str(),
+    transitCount: int(),
     lastAssessedTimestamp: ts(),
-    laneId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +259,30 @@ export const objApproachPath = defineObject({
   apiName: "ApproachPath",
   displayName: "Approach Path",
   pluralDisplayName: "Approach Paths",
-  description: "A designated approach or descent path for aircraft arriving at or departing from an airport or airfield.",
-  primaryKeyPropertyApiName: "pathId",
-  titlePropertyApiName: "pathId",
+  description: "A designated approach or descent path for aircraft, used to analyze arrival concentration and sequencing.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    pathId: str(),
+    entityId: str(),
     pathName: str(),
-    runwayDesignator: str(),
-    isSafetyMonitored: bool(),
+    sequencingDelayMinutes: int(),
+    isApproachingCapacity: bool(),
     lastUpdatedTimestamp: ts(),
-    corridorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCraftHasPositionFix = defineLink({
-  apiName: "craftHasPositionFix",
+export const linkCraftPositionFix = defineLink({
+  apiName: "craftPositionFix",
   one: {
     object: objCraft,
     metadata: {
@@ -247,8 +304,8 @@ export const linkCraftHasPositionFix = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCraftTransitsSeaLane = defineLink({
-  apiName: "craftTransitsSeaLane",
+export const linkCraftNavigatesSeaLane = defineLink({
+  apiName: "craftNavigatesSeaLane",
   one: {
     object: objCraft,
     metadata: {
@@ -261,17 +318,17 @@ export const linkCraftTransitsSeaLane = defineLink({
   toMany: {
     object: objSeaLane,
     metadata: {
-      apiName: "crafts",
-      displayName: "crafts",
-      pluralDisplayName: "crafts",
+      apiName: "craft",
+      displayName: "craft",
+      pluralDisplayName: "craft",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCraftTransitsAirCorridor = defineLink({
-  apiName: "craftTransitsAirCorridor",
+export const linkCraftNavigatesAirCorridor = defineLink({
+  apiName: "craftNavigatesAirCorridor",
   one: {
     object: objCraft,
     metadata: {
@@ -284,9 +341,9 @@ export const linkCraftTransitsAirCorridor = defineLink({
   toMany: {
     object: objAirCorridor,
     metadata: {
-      apiName: "crafts",
-      displayName: "crafts",
-      pluralDisplayName: "crafts",
+      apiName: "craft",
+      displayName: "craft",
+      pluralDisplayName: "craft",
       visibility: "NORMAL",
     },
   },
@@ -313,11 +370,11 @@ export const linkSeaLaneContainsChokepoint = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "laneId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkAirCorridorContainsApproachPath = defineLink({
-  apiName: "airCorridorContainsApproachPath",
+export const linkAirCorridorServesApproachPath = defineLink({
+  apiName: "airCorridorServesApproachPath",
   one: {
     object: objAirCorridor,
     metadata: {
@@ -336,20 +393,66 @@ export const linkAirCorridorContainsApproachPath = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "corridorId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionIngestPositionFix = defineCreateObjectAction({
-  objectType: objPositionFix,
-  apiName: "ingest-position-fix",
-  displayName: "Ingest Position Fix",
-  description: "Append a new as-of position fix for a craft into the kotoba Datom log from AIS or ADS-B broadcast data.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "watariMovingCraftGraphToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "watariMovingCraftGraphGovernedRecords",
+      displayName: "watariMovingCraftGraphGovernedRecords",
+      pluralDisplayName: "watariMovingCraftGraphGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCraft,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "watariMovingCraftGraphToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "watariMovingCraftGraphDomainItems",
+      displayName: "watariMovingCraftGraphDomainItems",
+      pluralDisplayName: "watariMovingCraftGraphDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCraft,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterCraft = defineCreateObjectAction({
+  objectType: objCraft,
+  apiName: "register-craft",
+  displayName: "Register Craft",
+  description: "Register a new moving craft (ship or aircraft) into the watari knowledge graph from a transponder broadcast source.",
   status: "active",
   parameterConfiguration: {
-    fixId: reqStr(),
-    latitude: reqDbl(),
-    longitude: reqDbl(),
-    speedOverGroundKnots: reqDbl(),
+    entityId: reqStr(),
+    imoOrTailNumber: reqStr(),
+    craftType: reqStr(),
+    isTransponderActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,17 +461,17 @@ export const actionIngestPositionFix = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterCraft = defineCreateObjectAction({
-  objectType: objCraft,
-  apiName: "register-craft",
-  displayName: "Register Craft",
-  description: "Register a new publicly broadcasting craft (ship or aircraft) into the moving-craft knowledge graph.",
+export const actionIngestPositionFix = defineCreateObjectAction({
+  objectType: objPositionFix,
+  apiName: "ingest-position-fix",
+  displayName: "Ingest Position Fix",
+  description: "Append a new as-of position fix record to the craft's trajectory in the kotoba Datom log.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    imoOrTailNumber: reqStr(),
-    craftType: reqStr(),
-    isPubliclyBroadcasting: reqBool(),
+    latitude: reqDbl(),
+    longitude: reqDbl(),
+    speedOverGroundKnots: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +484,13 @@ export const actionRegisterLane = defineCreateObjectAction({
   objectType: objSeaLane,
   apiName: "register-lane",
   displayName: "Register Lane",
-  description: "Register or update a sea lane definition including its chokepoint associations.",
+  description: "Register or update a sea lane route definition with initial concentration parameters.",
   status: "active",
   parameterConfiguration: {
-    laneId: reqStr(),
+    entityId: reqStr(),
     laneName: reqStr(),
-    chokepointCount: reqInt(),
-    isResilienceMonitored: reqBool(),
+    concentrationScore: reqDbl(),
+    isCongested: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,32 +503,13 @@ export const actionRegisterCorridor = defineCreateObjectAction({
   objectType: objAirCorridor,
   apiName: "register-corridor",
   displayName: "Register Corridor",
-  description: "Register or update an air corridor definition including its approach path associations.",
+  description: "Register or update an air corridor route definition with initial concentration parameters.",
   status: "active",
   parameterConfiguration: {
-    corridorId: reqStr(),
+    entityId: reqStr(),
     corridorName: reqStr(),
-    approachPathCount: reqInt(),
-    isCollisionAvoidanceActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAnalyzeConcentration = defineCreateObjectAction({
-  objectType: objChokepoint,
-  apiName: "analyze-concentration",
-  displayName: "Analyze Concentration",
-  description: "Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.",
-  status: "active",
-  parameterConfiguration: {
-    chokepointId: reqStr(),
-    chokepointName: reqStr(),
-    congestionLevel: reqInt(),
-    isMonitored: reqBool(),
+    concentrationScore: reqDbl(),
+    isCongested: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +522,32 @@ export const actionMeshRouteCraft = defineCreateObjectAction({
   objectType: objCraft,
   apiName: "mesh-route-craft",
   displayName: "Mesh Route Craft",
-  description: "Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.",
+  description: "Assign a craft to one or more sea lanes or air corridors based on its current position and heading.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     imoOrTailNumber: reqStr(),
     craftType: reqStr(),
-    isPubliclyBroadcasting: reqBool(),
+    isTransponderActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAnalyzeConcentration = defineCreateObjectAction({
+  objectType: objChokepoint,
+  apiName: "analyze-concentration",
+  displayName: "Analyze Concentration",
+  description: "Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chokepointName: reqStr(),
+    riskLevel: reqStr(),
+    transitCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

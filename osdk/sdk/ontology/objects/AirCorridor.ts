@@ -18,37 +18,39 @@ import type {
 
 export namespace AirCorridor {
   export type PropertyKeys =
-    | 'approachPathCount'
-    | 'corridorId'
+    | 'canonicalTargetId'
+    | 'concentrationScore'
     | 'corridorName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCollisionAvoidanceActive'
+    | 'isCongested'
     | 'lastUpdatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly approachPaths: ApproachPath.ObjectSet;
-    readonly crafts: $SingleLinkAccessor<Craft>;
+    readonly craft: $SingleLinkAccessor<Craft>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApproachPathCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approachPathCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CorridorId'
+     *   display name: 'ConcentrationScore'
      */
-    readonly corridorId: $PropType['string'];
+    readonly concentrationScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -72,7 +74,7 @@ export namespace AirCorridor {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -88,15 +90,27 @@ export namespace AirCorridor {
     /**
      *   property status: active
      *
-     *   display name: 'IsCollisionAvoidanceActive'
+     *   display name: 'IsCongested'
      */
-    readonly isCollisionAvoidanceActive: $PropType['boolean'] | undefined;
+    readonly isCongested: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LastUpdatedTimestamp'
      */
     readonly lastUpdatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface AirCorridor extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AirCorridor';
-  primaryKeyApiName: 'corridorId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AirCorridor.ObjectSet;
     props: AirCorridor.Props;
     linksType: AirCorridor.Links;
     strictProps: AirCorridor.StrictProps;
-    requiredProps: 'corridorId';
+    requiredProps: 'entityId';
     apiName: 'AirCorridor';
-    description: 'A designated air route or corridor through which aircraft transit, used to surface concentration and approach patterns.';
+    description: 'A designated air route or corridor used by aircraft, tracked for traffic concentration and congestion analysis.';
     displayName: 'Air Corridor';
     icon: {
       type: 'blueprint';
@@ -148,31 +162,31 @@ export interface AirCorridor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       approachPaths: $ObjectMetadata.Link<ApproachPath, true>;
-      crafts: $ObjectMetadata.Link<Craft, false>;
+      craft: $ObjectMetadata.Link<Craft, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'corridorId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApproachPathCount'
+       *   display name: 'CanonicalTargetId'
        */
-      approachPathCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CorridorId'
+       *   display name: 'ConcentrationScore'
        */
-      corridorId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      concentrationScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,7 +210,7 @@ export interface AirCorridor extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +226,27 @@ export interface AirCorridor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCollisionAvoidanceActive'
+       *   display name: 'IsCongested'
        */
-      isCollisionAvoidanceActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCongested: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastUpdatedTimestamp'
        */
       lastUpdatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +262,7 @@ export interface AirCorridor extends $ObjectTypeDefinition {
     };
     rid: 'ri.AirCorridor';
     status: 'ACTIVE';
-    titleProperty: 'corridorId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const AirCorridor = {
   type: 'object',
   apiName: 'AirCorridor',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'corridorId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AirCorridor',

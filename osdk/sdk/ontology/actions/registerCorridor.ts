@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCorridor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    approachPathCount: {
-      displayName: 'ApproachPathCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    corridorId: {
-      displayName: 'CorridorId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    concentrationScore: {
+      displayName: 'ConcentrationScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     corridorName: {
       displayName: 'CorridorName';
@@ -44,7 +44,7 @@ export namespace registerCorridor {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -59,8 +59,8 @@ export namespace registerCorridor {
       nullable: false;
       type: 'string';
     };
-    isCollisionAvoidanceActive: {
-      displayName: 'IsCollisionAvoidanceActive';
+    isCongested: {
+      displayName: 'IsCongested';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
@@ -70,6 +70,18 @@ export namespace registerCorridor {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +98,12 @@ export namespace registerCorridor {
   };
 
   /**
-   * Register or update an air corridor definition including its approach path associations.
+   * Register or update an air corridor route definition with initial concentration parameters.
    */
   export interface Params {
-    readonly approachPathCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly corridorId: ActionParam.PrimitiveType<'string'>;
+    readonly concentrationScore: ActionParam.PrimitiveType<'double'>;
 
     readonly corridorName: ActionParam.PrimitiveType<'string'>;
 
@@ -99,15 +111,19 @@ export namespace registerCorridor {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCollisionAvoidanceActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCongested: ActionParam.PrimitiveType<'boolean'>;
 
     readonly lastUpdatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerCorridor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register or update an air corridor definition including its approach path associations.
+     * Register or update an air corridor route definition with initial concentration parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCorridor.Params,
@@ -132,29 +148,31 @@ export namespace registerCorridor {
 }
 
 /**
- * Register or update an air corridor definition including its approach path associations.
+ * Register or update an air corridor route definition with initial concentration parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} approachPathCount
- * @param {ActionParam.PrimitiveType<"string">} corridorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} concentrationScore
  * @param {ActionParam.PrimitiveType<"string">} corridorName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCollisionAvoidanceActive
+ * @param {ActionParam.PrimitiveType<"boolean">} isCongested
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerCorridor extends ActionDefinition<registerCorridor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCorridor';
-    description: 'Register or update an air corridor definition including its approach path associations.';
+    description: 'Register or update an air corridor route definition with initial concentration parameters.';
     displayName: 'Register Corridor';
     modifiedEntities: {
       AirCorridor: {

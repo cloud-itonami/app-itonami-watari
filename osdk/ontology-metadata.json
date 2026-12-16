@@ -2,7 +2,7 @@
   "actionTypes": {
     "analyze-concentration": {
       "apiName": "analyze-concentration",
-      "description": "Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics.",
+      "description": "Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions.",
       "displayName": "Analyze Concentration",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "chokepointId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ChokepointId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "chokepointName": {
@@ -26,15 +26,6 @@
           },
           "description": "",
           "displayName": "ChokepointName",
-          "required": true,
-          "typeClasses": []
-        },
-        "congestionLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "CongestionLevel",
           "required": true,
           "typeClasses": []
         },
@@ -53,6 +44,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -118,24 +118,6 @@
             }
           }
         },
-        "isMonitored": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsMonitored",
-          "required": true,
-          "typeClasses": []
-        },
-        "laneId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LaneId",
-          "required": false,
-          "typeClasses": []
-        },
         "lastAssessedTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -143,6 +125,42 @@
           "description": "",
           "displayName": "LastAssessedTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "riskLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RiskLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "transitCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TransitCount",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "ingest-position-fix": {
       "apiName": "ingest-position-fix",
-      "description": "Append a new as-of position fix for a craft into the kotoba Datom log from AIS or ADS-B broadcast data.",
+      "description": "Append a new as-of position fix record to the craft's trajectory in the kotoba Datom log.",
       "displayName": "Ingest Position Fix",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -202,7 +229,7 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -231,15 +258,6 @@
               }
             }
           }
-        },
-        "fixId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FixId",
-          "required": true,
-          "typeClasses": []
         },
         "fixTimestamp": {
           "dataType": {
@@ -287,7 +305,7 @@
         },
         "headingDegrees": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "HeadingDegrees",
@@ -310,6 +328,24 @@
           "description": "",
           "displayName": "Longitude",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "speedOverGroundKnots": {
@@ -345,7 +381,7 @@
     },
     "mesh-route-craft": {
       "apiName": "mesh-route-craft",
-      "description": "Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.",
+      "description": "Assign a craft to one or more sea lanes or air corridors based on its current position and heading.",
       "displayName": "Mesh Route Craft",
       "operations": [
         {
@@ -354,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "craftType": {
           "dataType": {
             "type": "string"
@@ -417,15 +462,6 @@
             }
           }
         },
-        "firstSeenTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FirstSeenTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -470,13 +506,40 @@
           "required": true,
           "typeClasses": []
         },
-        "isPubliclyBroadcasting": {
+        "isTransponderActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPubliclyBroadcasting",
+          "displayName": "IsTransponderActive",
           "required": true,
+          "typeClasses": []
+        },
+        "lastSeenTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSeenTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +566,7 @@
     },
     "register-corridor": {
       "apiName": "register-corridor",
-      "description": "Register or update an air corridor definition including its approach path associations.",
+      "description": "Register or update an air corridor route definition with initial concentration parameters.",
       "displayName": "Register Corridor",
       "operations": [
         {
@@ -512,21 +575,21 @@
         }
       ],
       "parameters": {
-        "approachPathCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ApproachPathCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "corridorId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CorridorId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "concentrationScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConcentrationScore",
           "required": true,
           "typeClasses": []
         },
@@ -563,7 +626,7 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -628,12 +691,12 @@
             }
           }
         },
-        "isCollisionAvoidanceActive": {
+        "isCongested": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCollisionAvoidanceActive",
+          "displayName": "IsCongested",
           "required": true,
           "typeClasses": []
         },
@@ -643,6 +706,24 @@
           },
           "description": "",
           "displayName": "LastUpdatedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +751,7 @@
     },
     "register-craft": {
       "apiName": "register-craft",
-      "description": "Register a new publicly broadcasting craft (ship or aircraft) into the moving-craft knowledge graph.",
+      "description": "Register a new moving craft (ship or aircraft) into the watari knowledge graph from a transponder broadcast source.",
       "displayName": "Register Craft",
       "operations": [
         {
@@ -679,6 +760,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "craftType": {
           "dataType": {
             "type": "string"
@@ -742,15 +832,6 @@
             }
           }
         },
-        "firstSeenTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FirstSeenTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -795,13 +876,40 @@
           "required": true,
           "typeClasses": []
         },
-        "isPubliclyBroadcasting": {
+        "isTransponderActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPubliclyBroadcasting",
+          "displayName": "IsTransponderActive",
           "required": true,
+          "typeClasses": []
+        },
+        "lastSeenTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSeenTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -828,7 +936,7 @@
     },
     "register-lane": {
       "apiName": "register-lane",
-      "description": "Register or update a sea lane definition including its chokepoint associations.",
+      "description": "Register or update a sea lane route definition with initial concentration parameters.",
       "displayName": "Register Lane",
       "operations": [
         {
@@ -837,12 +945,21 @@
         }
       ],
       "parameters": {
-        "chokepointCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChokepointCount",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "concentrationScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConcentrationScore",
           "required": true,
           "typeClasses": []
         },
@@ -870,7 +987,7 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -935,21 +1052,12 @@
             }
           }
         },
-        "isResilienceMonitored": {
+        "isCongested": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResilienceMonitored",
-          "required": true,
-          "typeClasses": []
-        },
-        "laneId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LaneId",
+          "displayName": "IsCongested",
           "required": true,
           "typeClasses": []
         },
@@ -968,6 +1076,24 @@
           },
           "description": "",
           "displayName": "LastUpdatedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -996,117 +1122,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-watari under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AirCorridor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1115,11 +1233,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "crafts",
+          "apiName": "craft",
           "cardinality": "ONE",
-          "displayName": "crafts",
+          "displayName": "craft",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Craft.craft-transits-air-corridor.AirCorridor",
+          "linkTypeRid": "ri.Craft.craft-navigates-air-corridor.AirCorridor",
           "objectTypeApiName": "Craft",
           "status": "ACTIVE"
         },
@@ -1127,7 +1245,7 @@
           "apiName": "approachPaths",
           "cardinality": "MANY",
           "displayName": "approachPaths",
-          "linkTypeRid": "ri.AirCorridor.air-corridor-contains-approach-path.ApproachPath",
+          "linkTypeRid": "ri.AirCorridor.air-corridor-serves-approach-path.ApproachPath",
           "objectTypeApiName": "ApproachPath",
           "status": "ACTIVE"
         }
@@ -1136,7 +1254,7 @@
         "aliases": [],
         "apiName": "AirCorridor",
         "datasources": [],
-        "description": "A designated air route or corridor through which aircraft transit, used to surface concentration and approach patterns.",
+        "description": "A designated air route or corridor used by aircraft, tracked for traffic concentration and congestion analysis.",
         "displayName": "Air Corridor",
         "icon": {
           "color": "#2D72D2",
@@ -1144,26 +1262,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "corridorId",
+        "primaryKey": "entityId",
         "properties": {
-          "approachPathCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ApproachPathCount",
-            "rid": "ri.AirCorridor.approachPathCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AirCorridor.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "corridorId": {
+          "concentrationScore": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "CorridorId",
-            "rid": "ri.AirCorridor.corridorId",
+            "displayName": "ConcentrationScore",
+            "rid": "ri.AirCorridor.concentrationScore",
             "status": {
               "type": "active"
             },
@@ -1242,12 +1360,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCollisionAvoidanceActive": {
+          "isCongested": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCollisionAvoidanceActive",
-            "rid": "ri.AirCorridor.isCollisionAvoidanceActive",
+            "displayName": "IsCongested",
+            "rid": "ri.AirCorridor.isCongested",
             "status": {
               "type": "active"
             },
@@ -1260,6 +1378,30 @@
             },
             "displayName": "LastUpdatedTimestamp",
             "rid": "ri.AirCorridor.lastUpdatedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AirCorridor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AirCorridor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1293,14 +1435,14 @@
         },
         "rid": "ri.AirCorridor",
         "status": "ACTIVE",
-        "titleProperty": "corridorId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ApproachPath": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1312,8 +1454,8 @@
           "apiName": "airCorridor",
           "cardinality": "ONE",
           "displayName": "airCorridor",
-          "foreignKeyPropertyApiName": "corridorId",
-          "linkTypeRid": "ri.AirCorridor.air-corridor-contains-approach-path.ApproachPath",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AirCorridor.air-corridor-serves-approach-path.ApproachPath",
           "objectTypeApiName": "AirCorridor",
           "status": "ACTIVE"
         }
@@ -1322,7 +1464,7 @@
         "aliases": [],
         "apiName": "ApproachPath",
         "datasources": [],
-        "description": "A designated approach or descent path for aircraft arriving at or departing from an airport or airfield.",
+        "description": "A designated approach or descent path for aircraft, used to analyze arrival concentration and sequencing.",
         "displayName": "Approach Path",
         "icon": {
           "color": "#2D72D2",
@@ -1330,14 +1472,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "pathId",
+        "primaryKey": "entityId",
         "properties": {
-          "corridorId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CorridorId",
-            "rid": "ri.ApproachPath.corridorId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ApproachPath.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1368,6 +1510,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ApproachPath.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1392,12 +1546,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSafetyMonitored": {
+          "isApproachingCapacity": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSafetyMonitored",
-            "rid": "ri.ApproachPath.isSafetyMonitored",
+            "displayName": "IsApproachingCapacity",
+            "rid": "ri.ApproachPath.isApproachingCapacity",
             "status": {
               "type": "active"
             },
@@ -1416,12 +1570,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pathId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PathId",
-            "rid": "ri.ApproachPath.pathId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ApproachPath.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1440,12 +1594,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runwayDesignator": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunwayDesignator",
-            "rid": "ri.ApproachPath.runwayDesignator",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ApproachPath.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sequencingDelayMinutes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SequencingDelayMinutes",
+            "rid": "ri.ApproachPath.sequencingDelayMinutes",
             "status": {
               "type": "active"
             },
@@ -1479,14 +1645,14 @@
         },
         "rid": "ri.ApproachPath",
         "status": "ACTIVE",
-        "titleProperty": "pathId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "Chokepoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1498,7 +1664,7 @@
           "apiName": "seaLane",
           "cardinality": "ONE",
           "displayName": "seaLane",
-          "foreignKeyPropertyApiName": "laneId",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SeaLane.sea-lane-contains-chokepoint.Chokepoint",
           "objectTypeApiName": "SeaLane",
           "status": "ACTIVE"
@@ -1508,7 +1674,7 @@
         "aliases": [],
         "apiName": "Chokepoint",
         "datasources": [],
-        "description": "A narrow passage or constrained zone where craft traffic concentrates, monitored for congestion and resilience.",
+        "description": "A narrow passage or critical junction in sea or air routes where traffic concentration creates elevated risk.",
         "displayName": "Chokepoint",
         "icon": {
           "color": "#2D72D2",
@@ -1516,14 +1682,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "chokepointId",
+        "primaryKey": "entityId",
         "properties": {
-          "chokepointId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChokepointId",
-            "rid": "ri.Chokepoint.chokepointId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Chokepoint.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1536,18 +1702,6 @@
             },
             "displayName": "ChokepointName",
             "rid": "ri.Chokepoint.chokepointName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "congestionLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "CongestionLevel",
-            "rid": "ri.Chokepoint.congestionLevel",
             "status": {
               "type": "active"
             },
@@ -1578,6 +1732,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.Chokepoint.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1602,36 +1768,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMonitored": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsMonitored",
-            "rid": "ri.Chokepoint.isMonitored",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "laneId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LaneId",
-            "rid": "ri.Chokepoint.laneId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastAssessedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LastAssessedTimestamp",
             "rid": "ri.Chokepoint.lastAssessedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Chokepoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Chokepoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "riskLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RiskLevel",
+            "rid": "ri.Chokepoint.riskLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transitCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TransitCount",
+            "rid": "ri.Chokepoint.transitCount",
             "status": {
               "type": "active"
             },
@@ -1665,14 +1855,14 @@
         },
         "rid": "ri.Chokepoint",
         "status": "ACTIVE",
-        "titleProperty": "chokepointId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "Craft": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1684,7 +1874,7 @@
           "apiName": "positionFixes",
           "cardinality": "MANY",
           "displayName": "positionFixes",
-          "linkTypeRid": "ri.Craft.craft-has-position-fix.PositionFix",
+          "linkTypeRid": "ri.Craft.craft-position-fix.PositionFix",
           "objectTypeApiName": "PositionFix",
           "status": "ACTIVE"
         },
@@ -1692,7 +1882,7 @@
           "apiName": "seaLanes",
           "cardinality": "MANY",
           "displayName": "seaLanes",
-          "linkTypeRid": "ri.Craft.craft-transits-sea-lane.SeaLane",
+          "linkTypeRid": "ri.Craft.craft-navigates-sea-lane.SeaLane",
           "objectTypeApiName": "SeaLane",
           "status": "ACTIVE"
         },
@@ -1700,8 +1890,26 @@
           "apiName": "airCorridors",
           "cardinality": "MANY",
           "displayName": "airCorridors",
-          "linkTypeRid": "ri.Craft.craft-transits-air-corridor.AirCorridor",
+          "linkTypeRid": "ri.Craft.craft-navigates-air-corridor.AirCorridor",
           "objectTypeApiName": "AirCorridor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.watari-moving-craft-graph-to-repository-anchor.Craft",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.watari-moving-craft-graph-to-canonical-parent.Craft",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1709,7 +1917,7 @@
         "aliases": [],
         "apiName": "Craft",
         "datasources": [],
-        "description": "A public, transponder-broadcasting moving craft — a ship (AIS) or aircraft (ADS-B). A craft is a craft, not a person (G4).",
+        "description": "A moving craft (ship or aircraft) that broadcasts a transponder signal. A craft is a craft, not a person (G4).",
         "displayName": "Craft",
         "icon": {
           "color": "#2D72D2",
@@ -1719,6 +1927,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Craft.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "craftType": {
             "dataType": {
               "type": "string"
@@ -1779,18 +1999,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstSeenTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FirstSeenTimestamp",
-            "rid": "ri.Craft.firstSeenTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1815,12 +2023,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPubliclyBroadcasting": {
+          "isTransponderActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPubliclyBroadcasting",
-            "rid": "ri.Craft.isPubliclyBroadcasting",
+            "displayName": "IsTransponderActive",
+            "rid": "ri.Craft.isTransponderActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastSeenTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastSeenTimestamp",
+            "rid": "ri.Craft.lastSeenTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Craft.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Craft.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1861,7 +2105,7 @@
     "PositionFix": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1874,7 +2118,7 @@
           "cardinality": "ONE",
           "displayName": "craft",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Craft.craft-has-position-fix.PositionFix",
+          "linkTypeRid": "ri.Craft.craft-position-fix.PositionFix",
           "objectTypeApiName": "Craft",
           "status": "ACTIVE"
         }
@@ -1883,7 +2127,7 @@
         "aliases": [],
         "apiName": "PositionFix",
         "datasources": [],
-        "description": "A single as-of position record for a craft, ingested from AIS or ADS-B into the kotoba Datom log as an append-only trajectory point.",
+        "description": "A single as-of position record ingested from a transponder broadcast (AIS or ADS-B), forming part of an append-only trajectory.",
         "displayName": "Position Fix",
         "icon": {
           "color": "#2D72D2",
@@ -1891,8 +2135,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "fixId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PositionFix.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1941,18 +2197,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fixId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FixId",
-            "rid": "ri.PositionFix.fixId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "fixTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -1979,7 +2223,7 @@
           },
           "headingDegrees": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "HeadingDegrees",
             "rid": "ri.PositionFix.headingDegrees",
@@ -2007,6 +2251,30 @@
             },
             "displayName": "Longitude",
             "rid": "ri.PositionFix.longitude",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PositionFix.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PositionFix.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2052,14 +2320,14 @@
         },
         "rid": "ri.PositionFix",
         "status": "ACTIVE",
-        "titleProperty": "fixId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SeaLane": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2068,11 +2336,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "crafts",
+          "apiName": "craft",
           "cardinality": "ONE",
-          "displayName": "crafts",
+          "displayName": "craft",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Craft.craft-transits-sea-lane.SeaLane",
+          "linkTypeRid": "ri.Craft.craft-navigates-sea-lane.SeaLane",
           "objectTypeApiName": "Craft",
           "status": "ACTIVE"
         },
@@ -2089,7 +2357,7 @@
         "aliases": [],
         "apiName": "SeaLane",
         "datasources": [],
-        "description": "A named maritime route or corridor through which vessels transit, used to surface concentration and congestion patterns.",
+        "description": "A designated maritime route or corridor used by ships, tracked for traffic concentration and congestion analysis.",
         "displayName": "Sea Lane",
         "icon": {
           "color": "#2D72D2",
@@ -2097,14 +2365,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "laneId",
+        "primaryKey": "entityId",
         "properties": {
-          "chokepointCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ChokepointCount",
-            "rid": "ri.SeaLane.chokepointCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SeaLane.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "concentrationScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ConcentrationScore",
+            "rid": "ri.SeaLane.concentrationScore",
             "status": {
               "type": "active"
             },
@@ -2171,24 +2451,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResilienceMonitored": {
+          "isCongested": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsResilienceMonitored",
-            "rid": "ri.SeaLane.isResilienceMonitored",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "laneId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LaneId",
-            "rid": "ri.SeaLane.laneId",
+            "displayName": "IsCongested",
+            "rid": "ri.SeaLane.isCongested",
             "status": {
               "type": "active"
             },
@@ -2213,6 +2481,30 @@
             },
             "displayName": "LastUpdatedTimestamp",
             "rid": "ri.SeaLane.lastUpdatedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SeaLane.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SeaLane.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2246,57 +2538,179 @@
         },
         "rid": "ri.SeaLane",
         "status": "ACTIVE",
-        "titleProperty": "laneId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "watariMovingCraftGraphGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "watariMovingCraftGraphGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.watari-moving-craft-graph-to-repository-anchor.Craft",
+          "objectTypeApiName": "Craft",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "watariMovingCraftGraphDomainItems",
+          "cardinality": "MANY",
+          "displayName": "watariMovingCraftGraphDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.watari-moving-craft-graph-to-canonical-parent.Craft",
+          "objectTypeApiName": "Craft",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiWatari",
-    "description": "Ontology for ingesting live transponder-broadcasting craft positions (AIS ships and ADS-B aircraft) into an append-only kotoba Datom trajectory log, surfacing sea-lane, air-corridor, chokepoint, and a",
+    "description": "Ontology for ingesting live transponder-broadcasting craft positions (AIS ships and ADS-B aircraft) into a kotoba Datom log as append-only as-of trajectories, surfacing sea-lane, air-corridor, chokepo",
     "displayName": "Watari Moving-Craft Knowledge Graph",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-watari-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

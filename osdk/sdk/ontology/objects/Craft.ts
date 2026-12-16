@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PositionFix } from './PositionFix.js';
 import type { SeaLane } from './SeaLane.js';
 import type { AirCorridor } from './AirCorridor.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +21,36 @@ import type {
 
 export namespace Craft {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'craftType'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstSeenTimestamp'
     | 'governanceStatus'
     | 'imoOrTailNumber'
-    | 'isPubliclyBroadcasting'
+    | 'isTransponderActive'
+    | 'lastSeenTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly airCorridors: AirCorridor.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly positionFixes: PositionFix.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly seaLanes: SeaLane.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,12 +84,6 @@ export namespace Craft {
     /**
      *   property status: active
      *
-     *   display name: 'FirstSeenTimestamp'
-     */
-    readonly firstSeenTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -89,9 +96,27 @@ export namespace Craft {
     /**
      *   property status: active
      *
-     *   display name: 'IsPubliclyBroadcasting'
+     *   display name: 'IsTransponderActive'
      */
-    readonly isPubliclyBroadcasting: $PropType['boolean'] | undefined;
+    readonly isTransponderActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastSeenTimestamp'
+     */
+    readonly lastSeenTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +159,7 @@ export interface Craft extends $ObjectTypeDefinition {
     strictProps: Craft.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Craft';
-    description: 'A public, transponder-broadcasting moving craft — a ship (AIS) or aircraft (ADS-B). A craft is a craft, not a person (G4).';
+    description: 'A moving craft (ship or aircraft) that broadcasts a transponder signal. A craft is a craft, not a person (G4).';
     displayName: 'Craft';
     icon: {
       type: 'blueprint';
@@ -143,20 +168,28 @@ export interface Craft extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       airCorridors: $ObjectMetadata.Link<AirCorridor, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       positionFixes: $ObjectMetadata.Link<PositionFix, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       seaLanes: $ObjectMetadata.Link<SeaLane, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,12 +223,6 @@ export interface Craft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstSeenTimestamp'
-       */
-      firstSeenTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -208,9 +235,27 @@ export interface Craft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPubliclyBroadcasting'
+       *   display name: 'IsTransponderActive'
        */
-      isPubliclyBroadcasting: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isTransponderActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastSeenTimestamp'
+       */
+      lastSeenTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
