@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace meshRouteCraft {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     craftType: {
       displayName: 'CraftType';
       multiplicity: false;
@@ -41,12 +47,6 @@ export namespace meshRouteCraft {
       nullable: false;
       type: 'string';
     };
-    firstSeenTimestamp: {
-      displayName: 'FirstSeenTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -59,11 +59,29 @@ export namespace meshRouteCraft {
       nullable: false;
       type: 'string';
     };
-    isPubliclyBroadcasting: {
-      displayName: 'IsPubliclyBroadcasting';
+    isTransponderActive: {
+      displayName: 'IsTransponderActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    lastSeenTimestamp: {
+      displayName: 'LastSeenTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace meshRouteCraft {
   };
 
   /**
-   * Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.
+   * Assign a craft to one or more sea lanes or air corridors based on its current position and heading.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly craftType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -93,13 +113,17 @@ export namespace meshRouteCraft {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstSeenTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly imoOrTailNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPubliclyBroadcasting: ActionParam.PrimitiveType<'boolean'>;
+    readonly isTransponderActive: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lastSeenTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace meshRouteCraft {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.
+     * Assign a craft to one or more sea lanes or air corridors based on its current position and heading.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: meshRouteCraft.Params,
@@ -124,28 +148,31 @@ export namespace meshRouteCraft {
 }
 
 /**
- * Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.
+ * Assign a craft to one or more sea lanes or air corridors based on its current position and heading.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} craftType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [firstSeenTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} imoOrTailNumber
- * @param {ActionParam.PrimitiveType<"boolean">} isPubliclyBroadcasting
+ * @param {ActionParam.PrimitiveType<"boolean">} isTransponderActive
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface meshRouteCraft extends ActionDefinition<meshRouteCraft.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'meshRouteCraft';
-    description: "Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation.";
+    description: 'Assign a craft to one or more sea lanes or air corridors based on its current position and heading.';
     displayName: 'Mesh Route Craft';
     modifiedEntities: {
       Craft: {

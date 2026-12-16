@@ -17,16 +17,18 @@ import type {
 
 export namespace Chokepoint {
   export type PropertyKeys =
-    | 'chokepointId'
+    | 'canonicalTargetId'
     | 'chokepointName'
-    | 'congestionLevel'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMonitored'
-    | 'laneId'
     | 'lastAssessedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riskLevel'
+    | 'transitCount'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,21 +40,15 @@ export namespace Chokepoint {
     /**
      *   property status: active
      *
-     *   display name: 'ChokepointId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chokepointId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ChokepointName'
      */
     readonly chokepointName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CongestionLevel'
-     */
-    readonly congestionLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +64,12 @@ export namespace Chokepoint {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +82,33 @@ export namespace Chokepoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsMonitored'
-     */
-    readonly isMonitored: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LaneId'
-     */
-    readonly laneId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastAssessedTimestamp'
      */
     readonly lastAssessedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiskLevel'
+     */
+    readonly riskLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransitCount'
+     */
+    readonly transitCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface Chokepoint extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Chokepoint';
-  primaryKeyApiName: 'chokepointId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Chokepoint.ObjectSet;
     props: Chokepoint.Props;
     linksType: Chokepoint.Links;
     strictProps: Chokepoint.StrictProps;
-    requiredProps: 'chokepointId';
+    requiredProps: 'entityId';
     apiName: 'Chokepoint';
-    description: 'A narrow passage or constrained zone where craft traffic concentrates, monitored for congestion and resilience.';
+    description: 'A narrow passage or critical junction in sea or air routes where traffic concentration creates elevated risk.';
     displayName: 'Chokepoint';
     icon: {
       type: 'blueprint';
@@ -146,36 +160,30 @@ export interface Chokepoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       seaLane: $ObjectMetadata.Link<SeaLane, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'chokepointId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChokepointId'
+       *   display name: 'CanonicalTargetId'
        */
-      chokepointId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ChokepointName'
        */
       chokepointName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CongestionLevel'
-       */
-      congestionLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +199,12 @@ export interface Chokepoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +217,33 @@ export interface Chokepoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMonitored'
-       */
-      isMonitored: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LaneId'
-       */
-      laneId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastAssessedTimestamp'
        */
       lastAssessedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiskLevel'
+       */
+      riskLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransitCount'
+       */
+      transitCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface Chokepoint extends $ObjectTypeDefinition {
     };
     rid: 'ri.Chokepoint';
     status: 'ACTIVE';
-    titleProperty: 'chokepointId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const Chokepoint = {
   type: 'object',
   apiName: 'Chokepoint',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'chokepointId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Chokepoint',

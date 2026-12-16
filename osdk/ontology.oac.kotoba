@@ -6,69 +6,77 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-watari")
   (:iri-base "https://itonami.cloud/ns/watari-moving-craft-graph#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :watari-moving-craft-graph/Craft
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :watari-moving-craft-graph/entityId)
-    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/imoOrTailNumber :watari-moving-craft-graph/craftType :watari-moving-craft-graph/isPubliclyBroadcasting :watari-moving-craft-graph/firstSeenTimestamp])
-    (:invariant "A craft is a craft, not a person (G4). No craft entity may be linked to any person-identifying record.")
-    (:meaning "Core entity representing a public, transponder-broadcasting moving craft (ship or aircraft)."))
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/imoOrTailNumber :watari-moving-craft-graph/craftType :watari-moving-craft-graph/isTransponderActive :watari-moving-craft-graph/lastSeenTimestamp])
+    (:invariant "A craft is a craft, not a person (G4); no personal identifiers may be stored on Craft objects.")
+    (:meaning "Governs the identity and classification of a moving craft entity."))
 
   (class :watari-moving-craft-graph/PositionFix
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
-    (:primary-key :watari-moving-craft-graph/fixId)
-    (:required [:watari-moving-craft-graph/fixId :watari-moving-craft-graph/latitude :watari-moving-craft-graph/longitude :watari-moving-craft-graph/speedOverGroundKnots :watari-moving-craft-graph/headingDegrees :watari-moving-craft-graph/fixTimestamp :watari-moving-craft-graph/entityId])
-    (:invariant "Position fixes are append-only; no existing fix may be mutated or deleted. Each fix carries an immutable fixTimestamp.")
-    (:meaning "Append-only Datom record in the kotoba log representing a single as-of position for a craft."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watari-moving-craft-graph/entityId)
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/latitude :watari-moving-craft-graph/longitude :watari-moving-craft-graph/speedOverGroundKnots :watari-moving-craft-graph/headingDegrees :watari-moving-craft-graph/fixTimestamp])
+    (:invariant "PositionFix records are immutable once written; corrections are appended as new fixes, never overwriting prior records.")
+    (:meaning "Enforces the append-only, as-of semantics of the kotoba Datom log for position records."))
 
   (class :watari-moving-craft-graph/SeaLane
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
-    (:primary-key :watari-moving-craft-graph/laneId)
-    (:required [:watari-moving-craft-graph/laneId :watari-moving-craft-graph/laneName :watari-moving-craft-graph/chokepointCount :watari-moving-craft-graph/isResilienceMonitored :watari-moving-craft-graph/lastUpdatedTimestamp :watari-moving-craft-graph/entityId])
-    (:invariant "Concentration is computed only from publicly broadcast transponder data; no private or non-broadcasting craft data may contribute.")
-    (:meaning "Aggregate concentration metric computed over craft trajectories within a sea lane or air corridor."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watari-moving-craft-graph/entityId)
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/laneName :watari-moving-craft-graph/concentrationScore :watari-moving-craft-graph/isCongested :watari-moving-craft-graph/lastUpdatedTimestamp])
+    (:invariant "Concentration scores and risk levels must be recalculated within the last assessment window before any routing decision is surfaced.")
+    (:meaning "Defines the boundary conditions for congestion and risk classification across lanes, corridors, and chokepoints."))
 
   (class :watari-moving-craft-graph/AirCorridor
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
-    (:primary-key :watari-moving-craft-graph/corridorId)
-    (:required [:watari-moving-craft-graph/corridorId :watari-moving-craft-graph/corridorName :watari-moving-craft-graph/approachPathCount :watari-moving-craft-graph/isCollisionAvoidanceActive :watari-moving-craft-graph/lastUpdatedTimestamp :watari-moving-craft-graph/entityId])
-    (:invariant "Resilience assessments are situational-awareness outputs, never target-lists. No chokepoint assessment may be used to build a target list.")
-    (:meaning "Resilience and congestion-easing assessment for a chokepoint based on real-time craft density."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watari-moving-craft-graph/entityId)
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/corridorName :watari-moving-craft-graph/concentrationScore :watari-moving-craft-graph/isCongested :watari-moving-craft-graph/lastUpdatedTimestamp])
+    (:invariant "Egress is denied by default; only explicitly permitted artifacts may cross the substrate boundary.")
+    (:meaning "Controls whether data may leave the substrate boundary per Green-Cross ADR-2608130100."))
 
   (class :watari-moving-craft-graph/Chokepoint
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
-    (:primary-key :watari-moving-craft-graph/chokepointId)
-    (:required [:watari-moving-craft-graph/chokepointId :watari-moving-craft-graph/chokepointName :watari-moving-craft-graph/congestionLevel :watari-moving-craft-graph/isMonitored :watari-moving-craft-graph/lastAssessedTimestamp :watari-moving-craft-graph/laneId])
-    (:invariant "Approach safety analysis operates on craft-level data only; no person-level or individual tracking data may be ingested.")
-    (:meaning "Safety and collision-avoidance evaluation for aircraft approach paths."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watari-moving-craft-graph/entityId)
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/chokepointName :watari-moving-craft-graph/riskLevel :watari-moving-craft-graph/transitCount :watari-moving-craft-graph/lastAssessedTimestamp])
+    (:invariant "An action may only execute if its validation digest matches the stored digest on the target artifact.")
+    (:meaning "Binds VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE execution via a SHA-256 digest."))
 
   (class :watari-moving-craft-graph/ApproachPath
     (:extends [:kotoba/Resource])
-    (:implements [:watari-moving-craft-graph/DomainGovernedArtifact])
-    (:primary-key :watari-moving-craft-graph/pathId)
-    (:required [:watari-moving-craft-graph/pathId :watari-moving-craft-graph/pathName :watari-moving-craft-graph/runwayDesignator :watari-moving-craft-graph/isSafetyMonitored :watari-moving-craft-graph/lastUpdatedTimestamp :watari-moving-craft-graph/corridorId])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watari-moving-craft-graph/entityId)
+    (:required [:watari-moving-craft-graph/entityId :watari-moving-craft-graph/pathName :watari-moving-craft-graph/sequencingDelayMinutes :watari-moving-craft-graph/isApproachingCapacity :watari-moving-craft-graph/lastUpdatedTimestamp])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A designated approach or descent path for aircraft arriving at or departing from an airport or airfield."))
+    (:meaning "A designated approach or descent path for aircraft, used to analyze arrival concentration and sequencing."))
 
-  (relation :watari-moving-craft-graph/craftHasPositionFix
+  (relation :watari-moving-craft-graph/craftPositionFix
     (:from :watari-moving-craft-graph/Craft)
     (:to :watari-moving-craft-graph/PositionFix)
     (:foreign-key :watari-moving-craft-graph/entityId))
 
-  (relation :watari-moving-craft-graph/craftTransitsSeaLane
+  (relation :watari-moving-craft-graph/craftNavigatesSeaLane
     (:from :watari-moving-craft-graph/Craft)
     (:to :watari-moving-craft-graph/SeaLane)
     (:foreign-key :watari-moving-craft-graph/entityId))
 
-  (relation :watari-moving-craft-graph/craftTransitsAirCorridor
+  (relation :watari-moving-craft-graph/craftNavigatesAirCorridor
     (:from :watari-moving-craft-graph/Craft)
     (:to :watari-moving-craft-graph/AirCorridor)
     (:foreign-key :watari-moving-craft-graph/entityId))
@@ -76,47 +84,59 @@
   (relation :watari-moving-craft-graph/seaLaneContainsChokepoint
     (:from :watari-moving-craft-graph/SeaLane)
     (:to :watari-moving-craft-graph/Chokepoint)
-    (:foreign-key :watari-moving-craft-graph/laneId))
+    (:foreign-key :watari-moving-craft-graph/entityId))
 
-  (relation :watari-moving-craft-graph/airCorridorContainsApproachPath
+  (relation :watari-moving-craft-graph/airCorridorServesApproachPath
     (:from :watari-moving-craft-graph/AirCorridor)
     (:to :watari-moving-craft-graph/ApproachPath)
-    (:foreign-key :watari-moving-craft-graph/corridorId))
+    (:foreign-key :watari-moving-craft-graph/entityId))
 
-  (action :watari-moving-craft-graph/ingest-position-fix
-    (:target :watari-moving-craft-graph/PositionFix)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Append a new as-of position fix for a craft into the kotoba Datom log from AIS or ADS-B broadcast data."))
+  (cross-relation :watari-moving-craft-graph/watariMovingCraftGraphToRepositoryAnchor
+    (:from :watari-moving-craft-graph/Craft)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :watari-moving-craft-graph/repositoryAnchorId))
+
+  (cross-relation :watari-moving-craft-graph/watariMovingCraftGraphToCanonicalParent
+    (:from :watari-moving-craft-graph/Craft)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :watari-moving-craft-graph/canonicalTargetId))
 
   (action :watari-moving-craft-graph/register-craft
     (:target :watari-moving-craft-graph/Craft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new publicly broadcasting craft (ship or aircraft) into the moving-craft knowledge graph."))
+    (:meaning "Register a new moving craft (ship or aircraft) into the watari knowledge graph from a transponder broadcast source."))
+
+  (action :watari-moving-craft-graph/ingest-position-fix
+    (:target :watari-moving-craft-graph/PositionFix)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new as-of position fix record to the craft's trajectory in the kotoba Datom log."))
 
   (action :watari-moving-craft-graph/register-lane
     (:target :watari-moving-craft-graph/SeaLane)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register or update a sea lane definition including its chokepoint associations."))
+    (:meaning "Register or update a sea lane route definition with initial concentration parameters."))
 
   (action :watari-moving-craft-graph/register-corridor
     (:target :watari-moving-craft-graph/AirCorridor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register or update an air corridor definition including its approach path associations."))
-
-  (action :watari-moving-craft-graph/analyze-concentration
-    (:target :watari-moving-craft-graph/Chokepoint)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Run aggregate concentration analysis across craft trajectories to update congestion levels and resilience metrics."))
+    (:meaning "Register or update an air corridor route definition with initial concentration parameters."))
 
   (action :watari-moving-craft-graph/mesh-route-craft
     (:target :watari-moving-craft-graph/Craft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Route a craft's current position through the kotoba mesh for safety, collision-avoidance, or congestion-easing evaluation."))
+    (:meaning "Assign a craft to one or more sea lanes or air corridors based on its current position and heading."))
+
+  (action :watari-moving-craft-graph/analyze-concentration
+    (:target :watari-moving-craft-graph/Chokepoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculate traffic concentration scores and risk levels for chokepoints based on current craft positions."))
 
 )

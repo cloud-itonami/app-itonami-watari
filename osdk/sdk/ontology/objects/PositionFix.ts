@@ -17,16 +17,18 @@ import type {
 
 export namespace PositionFix {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fixId'
     | 'fixTimestamp'
     | 'governanceStatus'
     | 'headingDegrees'
     | 'latitude'
     | 'longitude'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'speedOverGroundKnots'
     | 'updatedAt'
     | 'validationDigest';
@@ -36,6 +38,12 @@ export namespace PositionFix {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,19 +61,13 @@ export namespace PositionFix {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FixId'
-     */
-    readonly fixId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,7 +85,7 @@ export namespace PositionFix {
      *
      *   display name: 'HeadingDegrees'
      */
-    readonly headingDegrees: $PropType['integer'] | undefined;
+    readonly headingDegrees: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -96,6 +98,18 @@ export namespace PositionFix {
      *   display name: 'Longitude'
      */
     readonly longitude: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface PositionFix extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PositionFix';
-  primaryKeyApiName: 'fixId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PositionFix.ObjectSet;
     props: PositionFix.Props;
     linksType: PositionFix.Links;
     strictProps: PositionFix.StrictProps;
-    requiredProps: 'fixId';
+    requiredProps: 'entityId';
     apiName: 'PositionFix';
-    description: 'A single as-of position record for a craft, ingested from AIS or ADS-B into the kotoba Datom log as an append-only trajectory point.';
+    description: 'A single as-of position record ingested from a transponder broadcast (AIS or ADS-B), forming part of an append-only trajectory.';
     displayName: 'Position Fix';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,24 @@ export interface PositionFix extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       craft: $ObjectMetadata.Link<Craft, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'fixId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,19 +202,13 @@ export interface PositionFix extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FixId'
-       */
-      fixId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,7 +226,7 @@ export interface PositionFix extends $ObjectTypeDefinition {
        *
        *   display name: 'HeadingDegrees'
        */
-      headingDegrees: $PropertyDef<'integer', 'nullable', 'single'>;
+      headingDegrees: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,6 +239,18 @@ export interface PositionFix extends $ObjectTypeDefinition {
        *   display name: 'Longitude'
        */
       longitude: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface PositionFix extends $ObjectTypeDefinition {
     };
     rid: 'ri.PositionFix';
     status: 'ACTIVE';
-    titleProperty: 'fixId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const PositionFix = {
   type: 'object',
   apiName: 'PositionFix',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'fixId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PositionFix',
